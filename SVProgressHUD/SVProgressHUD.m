@@ -417,7 +417,13 @@ static const CGFloat SVProgressHUDLabelSpacing = 8.0f;
         
         NSBundle *bundle = [NSBundle bundleForClass:[SVProgressHUD class]];
         NSURL *url = [bundle URLForResource:@"SVProgressHUD" withExtension:@"bundle"];
-        NSBundle *imageBundle = [NSBundle bundleWithURL:url];
+        if (!url) {
+            // SwiftPM nests the bundle inside an auto-generated wrapper:
+            // <Package>_<Target>.bundle/SVProgressHUD.bundle. Fall back to that layout.
+            NSURL *wrapperURL = [bundle URLForResource:@"SVProgressHUD_SVProgressHUD" withExtension:@"bundle"];
+            url = wrapperURL ? [wrapperURL URLByAppendingPathComponent:@"SVProgressHUD.bundle"] : nil;
+        }
+        NSBundle *imageBundle = url ? [NSBundle bundleWithURL:url] : bundle;
         
         _infoImage = [UIImage imageWithContentsOfFile:[imageBundle pathForResource:@"info" ofType:@"png"]];
         _successImage = [UIImage imageWithContentsOfFile:[imageBundle pathForResource:@"success" ofType:@"png"]];
